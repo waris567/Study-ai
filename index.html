@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Study AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
+<style>
+:root{--bg:#f3f5fc;--card:#fff;--ink:#1c2140;--muted:#6c7396;--line:#e3e7f5;--brand:#4f46e5;--brand2:#06b6d4;--ok:#16a34a;--bad:#dc2626;--chip:#eaecfd;--user:#4f46e5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1226;--card:#1a1e3a;--ink:#eef0ff;--muted:#9aa1c9;--line:#2a2f56;--chip:#262b52}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1226;--card:#1a1e3a;--ink:#eef0ff;--muted:#9aa1c9;--line:#2a2f56;--chip:#262b52}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope','Noto Naskh Arabic',system-ui,sans-serif;font-size:15px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 24px}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:20px;padding:16px;text-align:center;margin-bottom:10px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header p{margin:4px 0 0;font-size:15px;opacity:.95;font-family:'Noto Naskh Arabic',sans-serif}
+nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+nav button{flex:0 0 auto;border:0;background:var(--card);color:var(--muted);font:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;cursor:pointer;border:1px solid var(--line)}
+nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+.panel.on{display:block;animation:in .15s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
+select{flex:1 1 30%}
+input,textarea{width:100%}
+textarea{resize:none}
+button.b{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:var(--brand);color:#fff;cursor:pointer}
+button.b.alt{background:var(--chip);color:var(--ink)}
+button.b:disabled{opacity:.5}
+button:active{transform:scale(.97)}
+.chat{height:46vh;min-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}
+.msg{max-width:92%;padding:10px 12px;border-radius:16px;white-space:pre-wrap;word-break:break-word;line-height:1.7;animation:in .12s ease-out}
+.msg.user{align-self:flex-end;background:var(--user);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg pre{background:var(--chip);padding:8px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;white-space:pre}
+.msg code{background:var(--chip);padding:1px 5px;border-radius:5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:0;background:var(--chip);color:var(--ink);font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;cursor:pointer}
+.compose{display:flex;gap:6px;align-items:flex-end}
+.compose textarea{flex:1}
+.mic.on{background:var(--bad)}
+.q h3{margin:8px 0;font-size:17px;line-height:1.6}
+.opt{display:block;width:100%;text-align:start;margin:6px 0;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.opt.right{border-color:var(--ok);background:rgba(22,163,74,.15)}
+.opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.15)}
+.why{margin:8px 0;padding:10px;border-radius:12px;background:var(--chip);line-height:1.6}
+.muted{color:var(--muted);font-size:13px}
+.card3d{min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;margin:10px 0;border-radius:18px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:19px;font-weight:700;line-height:1.6;cursor:pointer;transition:transform .15s}
+.card3d.back{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.card3d:active{transform:scale(.98)}
+.out{white-space:pre-wrap;line-height:1.7;margin-top:10px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.timer{text-align:center}
+.clock{font-size:64px;font-weight:800;margin:10px 0;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.status{margin:8px 0;font-size:14px;color:var(--muted)}
+header{position:relative}
+#tool{flex:none}
+.logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
+.logo span{font-weight:800;letter-spacing:4px;font-size:18px}
+.offb{background:#f59e0b;color:#1c1400;padding:8px 12px;border-radius:12px;margin-bottom:8px;font-weight:700;font-size:13px;text-align:center}
+.offb[hidden]{display:none}
+.fm{padding:8px 10px;border-bottom:1px solid var(--line);line-height:1.6}
+.fm summary{cursor:pointer;font-weight:700}
+#mynote{min-height:240px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><button class="chip" id="theme" aria-label="Theme" style="position:absolute;top:12px;right:12px">🌓</button><div class="logo"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="#fff" stroke-width="2"/><path d="M11 15l6 19 7-14 7 14 6-19" fill="none" stroke="#3730a3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>WARIS</span></div><h1>🎓 Smart Study AI</h1><p>آپ کا اسمارٹ اسٹڈی ساتھی</p></header>
+<div class="offb" id="offb" hidden>📴 Offline — AI needs internet. Offline tools still work.</div><nav id="nav">
+<button class="on" data-t="ask">💬 Ask</button><button data-t="quiz">📝 Quiz</button><button data-t="cards">🃏 Flashcards</button><button data-t="notes">📚 Notes</button><button data-t="tools">🛠️ Tools</button><button data-t="trans">🌐 Translate</button><button data-t="off">📴 Offline</button><button data-t="setup">⚙️ Setup</button><button data-t="timer">⏱️ Focus</button>
+</nav>
+
+<section class="panel on" id="p-ask">
+<div class="row">
+<select id="subj"><option>Any subject</option><option>Math</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>English</option><option>Urdu</option><option>Islamiyat</option><option>History</option><option>Geography</option><option>Computer Science</option><option>Economics</option></select>
+<select id="lang"><option value="Urdu (in Urdu script)" data-c="ur-PK">اردو</option><option value="Roman Urdu (Urdu written in English letters)" data-c="en-IN">Roman Urdu</option><option value="English" data-c="en-US">English</option><option value="Hindi (Devanagari script)" data-c="hi-IN">हिन्दी</option><option value="Arabic" data-c="ar-SA">العربية</option><option value="Punjabi (Shahmukhi script)" data-c="pa-PK">پنجابی</option><option value="Pashto" data-c="ps-AF">پښتو</option><option value="Sindhi (Arabic script)" data-c="sd-PK">سنڌي</option><option value="Persian (Farsi)" data-c="fa-IR">فارسی</option><option value="Bengali" data-c="bn-BD">বাংলা</option><option value="Turkish" data-c="tr-TR">Türkçe</option><option value="French" data-c="fr-FR">Français</option><option value="Spanish" data-c="es-ES">Español</option><option value="German" data-c="de-DE">Deutsch</option><option value="Chinese (Simplified)" data-c="zh-CN">中文</option></select>
+<select id="mode"><option value="a clear explanation">Explain</option><option value="very simple, as if I am 10 years old">Simple</option><option value="step by step">Step by step</option><option value="a short answer">Short</option><option value="an exam-ready answer with key points">Exam style</option></select><select id="lvl"><option>Any level</option><option>Primary school</option><option>Middle school</option><option>Matric / O-Level</option><option>Intermediate / A-Level</option><option>University</option></select>
+</div>
+<div class="chat" id="chat"></div>
+<div class="compose">
+<textarea id="q" rows="2" dir="auto" placeholder="Apna sawal likhein… / اپنا سوال لکھیں"></textarea>
+<button class="b alt" id="cam" aria-label="Photo">📷</button><input type="file" id="img" accept="image/*" hidden><button class="b alt mic" id="mic" hidden aria-label="Voice">🎤</button>
+<button class="b" id="send">Send</button>
+</div>
+<div class="row" style="margin-top:8px"><button class="b alt" id="sav">💾 Save</button><button class="b alt" id="spk">🔊 Listen</button><button class="b alt" id="clr">🗑️ New chat</button></div>
+</section>
+
+<section class="panel" id="p-quiz">
+<input id="qt" dir="auto" placeholder="Topic: e.g. Photosynthesis, Algebra, World War 2">
+<div class="row" style="margin-top:8px">
+<select id="qn"><option>5</option><option>8</option><option>10</option></select>
+<select id="qd"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+<button class="b" id="qgo">Make quiz</button>
+</div>
+<div class="status" id="qs"></div>
+<div id="qbox"></div>
+</section>
+
+<section class="panel" id="p-cards">
+<input id="ft" dir="auto" placeholder="Topic for flashcards">
+<div class="row" style="margin-top:8px"><button class="b" id="fgo">Make 8 flashcards</button></div>
+<div class="status" id="fs"></div>
+<div id="fbox"></div>
+</section>
+
+<section class="panel" id="p-notes">
+<textarea id="nt" rows="7" dir="auto" placeholder="Paste your notes or a chapter here…"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="b" data-n="Write a clear short summary">Summary</button>
+<button class="b alt" data-n="List the key points as bullet points">Key points</button>
+<button class="b alt" data-n="Create 6 practice questions with answers">Q&amp;A</button>
+</div>
+<div class="status" id="ns"></div>
+<div class="out" id="nout" dir="auto" hidden></div>
+</section>
+
+<section class="panel" id="p-tools">
+<select id="tool" style="width:100%;margin-bottom:8px"><option value="translate">🌐 Translate</option><option value="meaning">📖 Word meaning &amp; synonyms</option><option value="grammar">✍️ Fix my grammar</option><option value="essay">📄 Essay / letter / speech writer</option><option value="plan">📅 Study plan maker</option><option value="memory">🧠 Memory tricks</option><option value="simplify">🔍 Explain hard text simply</option><option value="math">🧮 Math solver</option></select>
+<textarea id="tin" rows="5" dir="auto"></textarea>
+<div class="row" style="margin-top:8px"><button class="b" id="trun">Go</button></div>
+<div class="status" id="tstat"></div>
+<div class="out" id="tout" dir="auto" hidden></div>
+<p class="muted">Tip: results use the language chosen in the Ask tab.</p>
+</section>
+
+<section class="panel" id="p-trans">
+<div class="row"><select id="tfrom"></select><button class="b alt" id="tswap" aria-label="Swap">&#8644;</button><select id="tto"></select></div>
+<textarea id="ttext" rows="5" dir="auto" placeholder="Type or paste text to translate…"></textarea>
+<div class="row" style="margin-top:8px"><button class="b" id="tgo2">Translate</button><button class="b alt" id="tspk">&#128266; Listen</button></div>
+<div class="status" id="tsts"></div>
+<div class="out" id="tres" dir="auto" hidden></div>
+<p class="muted" style="margin-top:12px">Recent translations (readable offline):</p>
+<div id="thist"></div>
+</section>
+
+<section class="panel" id="p-off">
+<select id="osel" style="width:100%;margin-bottom:8px"><option value="calc">&#129518; Calculator</option><option value="unit">&#128207; Unit converter</option><option value="form">&#128208; Formula sheet</option><option value="lib">&#128190; Saved answers</option><option value="note">&#128221; My notes</option></select>
+<div class="osec" id="o-calc"><input id="cin" dir="ltr" placeholder="e.g. 2*(3+4)^2  or  sqrt(81)  or  sin(30)"><div class="row" style="margin-top:8px"><button class="b" id="cgo">=</button></div><div class="out" id="cres" dir="ltr" style="font-size:24px;font-weight:800"></div><p class="muted">Use + - * / ^ ( ) sqrt() sin() cos() tan() log() ln() abs() pi. sin, cos and tan use degrees.</p></div>
+<div class="osec" id="o-unit" hidden><select id="ucat" style="width:100%;margin-bottom:8px"></select><input id="uval" type="number" step="any" placeholder="Value" style="margin-bottom:8px"><div class="row"><select id="ufrom"></select><select id="uto"></select></div><div class="out" id="ures" dir="ltr" style="font-size:20px;font-weight:800"></div></div>
+<div class="osec" id="o-form" hidden><input id="fsr" placeholder="Search formulas…" style="margin-bottom:8px"><div id="flist"></div></div>
+<div class="osec" id="o-lib" hidden><div id="llist"></div></div>
+<div class="osec" id="o-note" hidden><textarea id="mynote" dir="auto" placeholder="Write your notes here. They save automatically on this device."></textarea></div>
+</section>
+
+<section class="panel" id="p-setup">
+<p class="muted">Smart Study AI needs an AI provider to answer questions. Choose one, paste your own API key and model name (see your provider's website for current model names), then Save.</p>
+<p class="muted"><b>Quick start (Google Gemini):</b> open aistudio.google.com, create an API key, paste it in the key box below, then tap Save and Test connection. The Base URL and model are already filled in.</p>
+<select id="prov" style="width:100%;margin-bottom:8px"><option value="">Custom (OpenAI-compatible)</option><option value="https://generativelanguage.googleapis.com/v1beta/openai">Google Gemini</option><option value="https://api.groq.com/openai/v1">Groq</option><option value="https://openrouter.ai/api/v1">OpenRouter</option><option value="https://api.openai.com/v1">OpenAI</option></select>
+<input id="cbase" placeholder="Base URL" style="margin-bottom:8px">
+<input id="cmodel" placeholder="Model name (from your provider)" style="margin-bottom:8px">
+<input id="ckey" type="password" placeholder="API key" style="margin-bottom:8px">
+<div class="row"><button class="b" id="csave">Save</button><button class="b alt" id="ctest">Test connection</button></div>
+<div class="status" id="cst"></div>
+<p class="muted">Your key is stored only in this browser/app. Anyone who gets this app file can find it, so for a public app keep the key on your own server instead.</p>
+</section>
+
+<section class="panel timer" id="p-timer">
+<div class="big"><button class="b" id="tf">Focus 25</button><button class="b alt" id="tb">Break 5</button></div>
+<div class="clock" id="clock">25:00</div>
+<div class="big"><button class="b" id="tgo">Start</button><button class="b alt" id="trs">Reset</button></div>
+<div class="status" id="tst"></div>
+<div class="status" id="stats"></div>
+</section>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var S,D,ctrl=null,busy=false,hist=[],IMG=null;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function md(t){var h=esc(t);h=h.replace(/```(?:\w+)?\n?([\s\S]*?)```/g,'<pre>$1</pre>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} (.*)$/gm,'<b>$1</b>').replace(/^[-*] (.*)$/gm,'• $1');return h}
+var CFG={base:'',model:'',key:''};
+try{CFG=Object.assign(CFG,JSON.parse(localStorage.getItem('ssa_cfg')||'{}'))}catch(e){}
+if(!CFG.base)CFG.base='https://generativelanguage.googleapis.com/v1beta/openai';
+if(/generativelanguage\.googleapis\.com/.test(CFG.base)&&!/\/openai\/?$/.test(CFG.base))CFG.base=CFG.base.replace(/\/+$/,'')+'/openai';
+if(!CFG.model||/^gemini$/i.test(CFG.model.trim()))CFG.model='gemini-3.8-flash';
+function fileURL(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(f)})}
+function chkAb(o){if(o&&o.signal&&o.signal.aborted){var ab=new Error('abort');ab.name='AbortError';throw ab}}
+async function herr(r){var bt=await r.text(),dt=bt;try{var jj=JSON.parse(bt);dt=(jj.error&&(jj.error.message||jj.error))||jj.message||(Array.isArray(jj)&&jj[0]&&jj[0].error&&jj[0].error.message)||bt}catch(x){}
+ var er=new Error('http');er.status=r.status;er.detail=String(typeof dt==='string'?dt:JSON.stringify(dt)).slice(0,200);er.code=r.status===429?'rate_limited':(r.status===401||r.status===403?'not_granted':'error');return er}
+function SF(input,opts){opts=opts||{};
+ var msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(function(m){return {role:m.role,content:m.content}});
+ return (async function(){
+  if(/generativelanguage\.googleapis\.com/.test(CFG.base)){
+   var cs=msgs.map(function(m){return {role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content)}]}});
+   if(opts.images&&opts.images.length){var lp=cs[cs.length-1].parts;for(var gi=0;gi<opts.images.length;gi++){var du=await fileURL(opts.images[gi]);lp.push({inlineData:{mimeType:(du.match(/^data:([^;]+);/)||[])[1]||'image/jpeg',data:du.split(',')[1]}})}}
+   var gr=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(CFG.model.replace(/^models\//,''))+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':CFG.key},body:JSON.stringify({contents:cs})});
+   if(!gr.ok)throw await herr(gr);
+   var gj=await gr.json(),gt='';chkAb(opts);
+   try{gj.candidates[0].content.parts.forEach(function(p){if(p.text&&!p.thought)gt+=p.text})}catch(x){}
+   if(!gt){var ee=new Error('empty');ee.status=200;ee.detail=(gj.promptFeedback&&gj.promptFeedback.blockReason)?'Blocked: '+gj.promptFeedback.blockReason:'The AI returned an empty reply';throw ee}
+   if(opts.onText)opts.onText({text:gt});return {text:gt}}
+  if(opts.images&&opts.images.length){var last=msgs[msgs.length-1],parts=[{type:'text',text:last.content}];
+   for(var i=0;i<opts.images.length;i++)parts.push({type:'image_url',image_url:{url:await fileURL(opts.images[i])}});last.content=parts}
+  var r=await fetch(CFG.base.replace(/\/+$/,'').replace(/\/chat\/completions$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.key},body:JSON.stringify({model:CFG.model,messages:msgs})});
+  if(!r.ok)throw await herr(r);
+  var j=await r.json();chkAb(opts);var t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  if(opts.onText)opts.onText({text:t});return {text:t}})()}
+SF.json=async function(input,opts){var r=await SF(input,opts),t=r.text.replace(/```json|```/g,''),a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));return JSON.parse(t.slice(a,b+1))};
+SF.limits=async function(){return {images:true}};
+async function samp(){if(!navigator.onLine){NOAI='📴 No internet. AI needs internet. Try the 📴 Offline tab.';return null}NOAI='First add your AI provider key in the ⚙️ Setup tab.';return(CFG.key&&CFG.model&&CFG.base)?SF:null}
+function errMsg(e){var d=(e&&e.status)?' ['+e.status+(e.detail?': '+e.detail:'')+']':'';
+ if(e&&e.code==='not_granted')return 'API key was rejected. Check your key in the \u2699\ufe0f Setup tab.'+d;
+ if(e&&e.code==='rate_limited')return 'Too many requests or free limit reached. Wait a bit and try again.'+d;
+ if(e&&e.status===404)return 'Model name or Base URL not found. Check \u2699\ufe0f Setup.'+d;
+ if(e&&(e.name==='TypeError'||/failed to fetch|networkerror|load failed/i.test(e.message||'')))return 'Could not reach the AI service. If you opened this file inside the Claude app preview, network is blocked there: open the app from your website link in Chrome instead. Otherwise check internet and \u2699\ufe0f Setup.';
+ return 'Something went wrong.'+d+((!d&&e&&e.message)?' ('+e.message+')':'')}
+var NOAI='First add your AI provider key in the ⚙️ Setup tab.';
+function L(){return $('lang').value}
+
+/* tabs */
+$('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});
+ document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.t)})});
+
+/* chat */
+function addMsg(role,txt,html){var d=document.createElement('div');d.className='msg '+role;d.dir='auto';if(html)d.innerHTML=txt;else d.textContent=txt;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;return d}
+function welcome(){$('chat').innerHTML='';var d=addMsg('ai','👋 Assalam o Alaikum! Main Smart Study AI hoon. Kisi bhi subject ka sawal poochein, main step by step jawab dunga.');
+ var c=document.createElement('div');c.className='chips';
+ ['Photosynthesis kya hai?','Solve: 2x + 5 = 17','Explain Newton’s laws','Pakistan Resolution 1940 kya thi?'].forEach(function(t){var b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=function(){$('q').value=t;ask()};c.appendChild(b)});
+ d.appendChild(c)}
+function sys(){return 'You are Smart Study AI, a friendly and accurate tutor for students. Subject: '+$('subj').value+'. Student level: '+$('lvl').value+'. Reply language: '+L()+'. Give '+$('mode').value+'. Only help with study and learning topics (school, college, exams, skills); if the question is unrelated, politely say you only help with studies. Use short paragraphs. For math show every step. End with one short tip or practice question when useful.'}
+async function ask(){
+ var q=$('q').value.trim();
+ if(busy){if(ctrl)ctrl.abort();return}
+ if(!q&&!IMG)return;if(!q)q='Please read the question in this photo and answer it.';
+ $('q').value='';addMsg('user',(IMG?'📷 ':'')+q);var b=addMsg('ai','…');var im=IMG;IMG=null;$('cam').textContent='📷';
+ var s=await samp();if(!s){b.textContent=NOAI;return}
+ busy=true;$('send').textContent='Stop';ctrl=new AbortController();
+ var msgs=hist.slice(-6).concat([{role:'user',content:sys()+'\n\nStudent question: '+q}]);
+ try{var oo={cache:false,signal:ctrl.signal,onText:function(o){b.innerHTML=md(o.text);$('chat').scrollTop=$('chat').scrollHeight}};try{if(im&&(await s.limits()).images)oo.images=[im]}catch(e){}var r=await s(msgs,oo);
+  b.innerHTML=md(r.text);hist.push({role:'user',content:q},{role:'assistant',content:r.text});ST.q++;sv();LAST={q:q,a:r.text}}
+ catch(e){if(e&&(e.name==='AbortError'||e.code==='aborted')){if(b.textContent==='…')b.textContent='Stopped.'}else b.textContent=errMsg(e)}
+ busy=false;ctrl=null;$('send').textContent='Send'}
+$('send').onclick=ask;
+$('q').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+$('clr').onclick=function(){hist=[];welcome()};
+welcome();
+
+/* voice */
+(function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;$('mic').hidden=false;var rec=null;
+ $('mic').onclick=function(){if(rec){rec.stop();return}rec=new R();rec.lang=$('lang').selectedOptions[0].dataset.c||'en-US';
+  rec.onresult=function(e){var t=$('q');t.value+=(t.value?' ':'')+e.results[0][0].transcript};
+  rec.onend=function(){rec=null;$('mic').classList.remove('on')};$('mic').classList.add('on');try{rec.start()}catch(e){rec=null;$('mic').classList.remove('on')}}})();
+
+/* quiz */
+var Q={l:[],i:0,sc:0};
+$('qgo').onclick=async function(){
+ var t=$('qt').value.trim();if(!t){$('qs').textContent='Please enter a topic.';return}
+ var s=await samp();if(!s){$('qs').textContent=NOAI;return}
+ $('qs').textContent='Making your quiz…';$('qgo').disabled=true;$('qbox').innerHTML='';
+ try{var a=await s.json('Create '+$('qn').value+' multiple-choice questions for a student on the topic "'+t+'". Difficulty: '+$('qd').value+'. Student level: '+$('lvl').value+'. Language of questions and options: '+L()+'. Return ONLY a JSON array like [{"q":"question","options":["opt1","opt2","opt3","opt4"],"answer":0,"why":"short explanation"}] where answer is the index (0-3) of the correct option. Options must not start with letters or numbers.',{cache:false});
+  if(!Array.isArray(a)||!a.length)throw 0;
+  Q={l:a,i:0,sc:0};lss('ssa_lq',a);$('qs').textContent='';rq()}catch(e){$('qs').textContent=e&&e.code?errMsg(e):'Could not make the quiz. Please try again.'}
+ $('qgo').disabled=false};
+function rq(){var box=$('qbox');box.innerHTML='';
+ if(Q.i>=Q.l.length){var p=Math.round(Q.sc*100/Q.l.length);ST.z++;ST.best=Math.max(ST.best,p);sv();var d=document.createElement('div');d.className='q';d.style.textAlign='center';
+  d.innerHTML='<h3>'+(p>=80?'🏆 Excellent!':p>=50?'👍 Good job!':'💪 Keep practicing!')+'</h3>';
+  var m=document.createElement('div');m.className='clock';m.textContent=Q.sc+' / '+Q.l.length;d.appendChild(m);box.appendChild(d);return}
+ var x=Q.l[Q.i],d=document.createElement('div');d.className='q';
+ var pr=document.createElement('div');pr.className='muted';pr.textContent='Question '+(Q.i+1)+' of '+Q.l.length+' • Score '+Q.sc;d.appendChild(pr);
+ var h=document.createElement('h3');h.dir='auto';h.textContent=x.q;d.appendChild(h);
+ var done=false;
+ (x.options||[]).forEach(function(o,k){var b=document.createElement('button');b.className='opt';b.dir='auto';b.textContent=o;
+  b.onclick=function(){if(done)return;done=true;var bs=d.querySelectorAll('.opt');
+   bs.forEach(function(z,j){if(j===x.answer)z.classList.add('right')});
+   if(k===x.answer)Q.sc++;else b.classList.add('wrong');
+   var w=document.createElement('div');w.className='why';w.dir='auto';w.textContent=(k===x.answer?'✅ Correct! ':'❌ Not quite. ')+(x.why||'');d.appendChild(w);
+   var n=document.createElement('button');n.className='b';n.textContent=Q.i+1>=Q.l.length?'See score':'Next';n.onclick=function(){Q.i++;rq()};d.appendChild(n)};
+  d.appendChild(b)});
+ box.appendChild(d)}
+
+/* flashcards */
+var F={l:[],i:0,back:false};
+$('fgo').onclick=async function(){
+ var t=$('ft').value.trim();if(!t){$('fs').textContent='Please enter a topic.';return}
+ var s=await samp();if(!s){$('fs').textContent=NOAI;return}
+ $('fs').textContent='Making flashcards…';$('fgo').disabled=true;$('fbox').innerHTML='';
+ try{var a=await s.json('Create 8 study flashcards on "'+t+'" for a student. Language: '+L()+'. Return ONLY a JSON array like [{"front":"question or term","back":"short answer or definition"}].',{cache:false});
+  if(!Array.isArray(a)||!a.length)throw 0;F={l:a,i:0,back:false};lss('ssa_lf',a);$('fs').textContent='Tap the card to flip.';rf()}catch(e){$('fs').textContent=e&&e.code?errMsg(e):'Could not make flashcards. Please try again.'}
+ $('fgo').disabled=false};
+function rf(){var box=$('fbox');box.innerHTML='';var c=F.l[F.i];
+ var d=document.createElement('div');d.className='card3d'+(F.back?' back':'');d.dir='auto';d.textContent=F.back?c.back:c.front;
+ d.onclick=function(){F.back=!F.back;rf()};box.appendChild(d);
+ var r=document.createElement('div');r.className='big';
+ var p=document.createElement('button');p.className='b alt';p.textContent='◀';p.onclick=function(){F.i=(F.i-1+F.l.length)%F.l.length;F.back=false;rf()};
+ var n=document.createElement('button');n.className='b alt';n.textContent='▶';n.onclick=function(){F.i=(F.i+1)%F.l.length;F.back=false;rf()};
+ var k=document.createElement('span');k.className='muted';k.style.alignSelf='center';k.textContent=(F.i+1)+' / '+F.l.length;
+ r.appendChild(p);r.appendChild(k);r.appendChild(n);box.appendChild(r)}
+
+/* notes */
+document.querySelectorAll('[data-n]').forEach(function(b){b.onclick=async function(){
+ var t=$('nt').value.trim();if(!t){$('ns').textContent='Please paste some notes first.';return}
+ var s=await samp();if(!s){$('ns').textContent=NOAI;return}
+ $('ns').textContent='Working…';var o=$('nout');o.hidden=false;o.textContent='';
+ try{var r=await s(b.dataset.n+' for these study notes. Language: '+L()+'. Keep it clear for a student.\n\nNotes:\n'+t,{cache:false,onText:function(x){o.innerHTML=md(x.text)}});o.innerHTML=md(r.text);$('ns').textContent=''}
+ catch(e){$('ns').textContent=errMsg(e)}}});
+
+/* progress, theme, photo, listen, tools */
+var ST={q:0,z:0,best:0};
+try{ST=Object.assign(ST,JSON.parse(localStorage.getItem('ssa_st')||'{}'))}catch(e){}
+function sv(){try{localStorage.setItem('ssa_st',JSON.stringify(ST))}catch(e){}$('stats').textContent='Questions asked: '+ST.q+' • Quizzes: '+ST.z+' • Best score: '+ST.best+'%'}
+try{var th=localStorage.getItem('ssa_th');if(th)document.documentElement.dataset.theme=th}catch(e){}
+$('theme').onclick=function(){var r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark';try{localStorage.setItem('ssa_th',r.dataset.theme)}catch(e){}};
+$('cam').onclick=function(){$('img').click()};
+$('img').onchange=function(){if(this.files[0]){IMG=this.files[0];$('cam').textContent='✅'}this.value=''};
+$('spk').onclick=function(){var m=document.querySelectorAll('.msg.ai'),t=m.length?m[m.length-1].textContent:'';if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=$('lang').selectedOptions[0].dataset.c||'en-US';speechSynthesis.speak(u)};
+var TL={
+translate:['Type or paste the text to translate…',function(t){return 'Translate this text into '+L()+'. Give the translation first, then a short note on tricky words.\n\n'+t}],
+meaning:['Enter a word or phrase…',function(t){return 'Explain the word or phrase "'+t+'" in '+L()+': meaning, part of speech, 2 example sentences, synonyms and antonyms.'}],
+grammar:['Paste your sentence or paragraph…',function(t){return 'Correct the grammar and spelling of this text. Show the corrected version, then briefly list the mistakes and rules, in '+L()+'.\n\n'+t}],
+essay:['What to write, e.g. Essay on Importance of Education, 250 words / Application for sick leave',function(t){return 'Write this for a student in '+L()+', well structured with a title: '+t}],
+plan:['Subjects, exam date, hours per day, e.g. Math, Physics, English; exam in 3 weeks; 3 hours daily',function(t){return 'Create a realistic day-by-day study plan with short breaks and revision days, written in '+L()+', for: '+t}],
+memory:['Topic to memorize, e.g. Periodic table groups',function(t){return 'Give memory tricks (mnemonics, stories, patterns) to remember this, in '+L()+': '+t}],
+simplify:['Paste a difficult paragraph…',function(t){return 'Explain this text in very simple words in '+L()+', with a simple example, and list the hard words with meanings:\n\n'+t}],
+math:['Type the math problem, e.g. Solve x²-5x+6=0',function(t){return 'Solve this problem step by step in '+L()+', explain each step and check the final answer:\n\n'+t}]
+};
+function tph(){$('tin').placeholder=TL[$('tool').value][0]}
+$('tool').onchange=tph;tph();
+$('trun').onclick=async function(){var t=$('tin').value.trim();if(!t){$('tstat').textContent='Please type something first.';return}
+ var s=await samp();if(!s){$('tstat').textContent=NOAI;return}
+ var o=$('tout');o.hidden=false;o.textContent='';$('tstat').textContent='Working…';$('trun').disabled=true;
+ try{var r=await s('You are Smart Study AI, a helpful tutor. Student level: '+$('lvl').value+'. '+TL[$('tool').value][1](t),{cache:false,onText:function(x){o.innerHTML=md(x.text)}});o.innerHTML=md(r.text);$('tstat').textContent=''}catch(e){$('tstat').textContent=errMsg(e)}
+ $('trun').disabled=false};
+sv();
+/* focus timer */
+var T={mode:'f',left:1500,run:null,n:0};
+try{T.n=parseInt(localStorage.getItem('ssa_n')||'0')||0}catch(e){}
+function tshow(){var m=Math.floor(T.left/60),s=T.left%60;$('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+ $('tst').textContent=(T.mode==='f'?'Focus time':'Break time')+' • Sessions done: '+T.n;$('tgo').textContent=T.run?'Pause':'Start'}
+function tset(m){clearInterval(T.run);T.run=null;T.mode=m;T.left=m==='f'?1500:300;tshow()}
+$('tf').onclick=function(){tset('f')};$('tb').onclick=function(){tset('b')};$('trs').onclick=function(){tset(T.mode)};
+$('tgo').onclick=function(){if(T.run){clearInterval(T.run);T.run=null;tshow();return}
+ T.run=setInterval(function(){T.left--;if(T.left<=0){var was=T.mode;if(was==='f'){T.n++;try{localStorage.setItem('ssa_n',String(T.n))}catch(e){}}try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}tset(was==='f'?'b':'f')}else tshow()},1000);tshow()};
+tshow();
+$('prov').onchange=function(){if(this.value)$('cbase').value=this.value;if(/generativelanguage/.test(this.value))$('cmodel').value='gemini-3.8-flash'};
+if([].some.call($('prov').options,function(o){return o.value===CFG.base}))$('prov').value=CFG.base;
+$('cbase').value=CFG.base;$('cmodel').value=CFG.model;$('ckey').value=CFG.key;
+$('csave').onclick=function(){CFG={base:$('cbase').value.trim(),model:$('cmodel').value.trim(),key:$('ckey').value.trim()};
+ try{localStorage.setItem('ssa_cfg',JSON.stringify(CFG))}catch(e){}
+ $('cst').textContent=(CFG.base&&CFG.model&&CFG.key)?'Saved ✅ Now go to Ask and try a question.':'Please fill all three fields.'};
+if(!(CFG.base&&CFG.model&&CFG.key))document.querySelector('[data-t="setup"]').click();
+
+/* offline pack, translator */
+var LAST=null;
+function clean(n){return String(parseFloat(n.toPrecision(12)))}
+function lsg(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function net(){$('offb').hidden=navigator.onLine}
+addEventListener('online',net);addEventListener('offline',net);net();
+$('sav').onclick=function(){if(!LAST)return;var l=lsg('ssa_lib',[]);l.unshift(LAST);lss('ssa_lib',l.slice(0,50));var b=$('sav');b.textContent='\u2705 Saved';setTimeout(function(){b.textContent='\uD83D\uDCBE Save'},1500)};
+var lq=lsg('ssa_lq',null);if(lq&&lq.length){Q={l:lq,i:0,sc:0};$('qs').textContent='Last quiz (saved offline). You can play it again or make a new one.';rq()}
+var lf=lsg('ssa_lf',null);if(lf&&lf.length){F={l:lf,i:0,back:false};$('fs').textContent='Last flashcards (saved offline). Tap the card to flip.';rf()}
+
+/* translator */
+(function(){var src=$('lang').options,a=$('tfrom'),b=$('tto');
+ var au=document.createElement('option');au.value='the detected language';au.textContent='Auto-detect';a.appendChild(au);
+ for(var i=0;i<src.length;i++){[a,b].forEach(function(sel){var o=document.createElement('option');o.value=src[i].value;o.dataset.c=src[i].dataset.c;o.textContent=src[i].textContent;sel.appendChild(o)})}
+ b.selectedIndex=2;
+ function hr(){var h=lsg('ssa_tr',[]),box=$('thist');box.innerHTML='';
+  if(!h.length){box.innerHTML='<p class="muted">Nothing yet.</p>';return}
+  h.forEach(function(x){var d=document.createElement('div');d.className='fm';d.dir='auto';d.style.cursor='pointer';d.textContent=x.s.slice(0,60)+' \u2192 '+x.o.slice(0,80);d.onclick=function(){$('ttext').value=x.s;$('tres').hidden=false;$('tres').textContent=x.o};box.appendChild(d)})}
+ $('tswap').onclick=function(){var f=a.value,t=b.value;if(f===au.value)return;a.value=t;b.value=f;var o=$('tres').textContent;if(o&&!$('tres').hidden){$('ttext').value=o;$('tres').hidden=true}};
+ $('tgo2').onclick=async function(){var t=$('ttext').value.trim();if(!t){$('tsts').textContent='Please type some text.';return}
+  var s=await samp();if(!s){$('tsts').textContent=NOAI;return}
+  var o=$('tres');o.hidden=false;o.textContent='';$('tsts').textContent='Translating\u2026';$('tgo2').disabled=true;
+  try{var r=await s('Translate the following text from '+a.value+' to '+b.value+'. Output ONLY the translation, nothing else.\n\n'+t,{cache:false,onText:function(x){o.textContent=x.text}});
+   o.textContent=r.text;$('tsts').textContent='';var h=lsg('ssa_tr',[]);h.unshift({s:t,o:r.text});lss('ssa_tr',h.slice(0,15));hr()}
+  catch(e){$('tsts').textContent=errMsg(e)}
+  $('tgo2').disabled=false};
+ $('tspk').onclick=function(){var t=$('tres').textContent;if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=b.selectedOptions[0].dataset.c||'en-US';speechSynthesis.speak(u)};
+ hr()})();
+
+/* offline tools */
+function ev(s){s=s.toLowerCase().replace(/\u03c0/g,'pi').replace(/\u00d7/g,'*').replace(/\u00f7/g,'/').replace(/\^/g,'**');
+ var t=s.replace(/\b(sqrt|sin|cos|tan|log|ln|abs|pi)\b/g,'');
+ if(!/^[0-9+\-*\/().%\s]*$/.test(t))throw 0;
+ var R=Math.PI/180;
+ return Function('sqrt','sin','cos','tan','log','ln','abs','pi','"use strict";return ('+s+')')(Math.sqrt,function(x){return Math.sin(x*R)},function(x){return Math.cos(x*R)},function(x){return Math.tan(x*R)},Math.log10,Math.log,Math.abs,Math.PI)}
+function cdo(){try{var r=ev($('cin').value);if(typeof r!=='number'||!isFinite(r))throw 0;$('cres').textContent='= '+clean(r)}catch(e){$('cres').textContent='Invalid expression'}}
+$('cgo').onclick=cdo;$('cin').addEventListener('keydown',function(e){if(e.key==='Enter')cdo()});
+
+var UN={Length:{m:1,km:1000,cm:.01,mm:.001,mile:1609.344,ft:.3048,inch:.0254},Mass:{kg:1,g:.001,mg:1e-6,lb:.45359237,oz:.028349523},Time:{sec:1,min:60,hour:3600,day:86400,week:604800},Area:{'m\u00b2':1,'km\u00b2':1e6,'cm\u00b2':1e-4,hectare:1e4,acre:4046.8564,'ft\u00b2':.09290304},Temperature:{'\u00b0C':1,'\u00b0F':1,K:1}};
+function ufill(){var c=$('ucat').value,k=Object.keys(UN[c]);['ufrom','uto'].forEach(function(id,j){var s=$(id);s.innerHTML='';k.forEach(function(x){var o=document.createElement('option');o.textContent=x;s.appendChild(o)});s.selectedIndex=Math.min(j,k.length-1)});ucalc()}
+function ucalc(){var c=$('ucat').value,v=parseFloat($('uval').value);if(isNaN(v)){$('ures').textContent='';return}
+ var f=$('ufrom').value,t=$('uto').value,r;
+ if(c==='Temperature'){var k=f==='\u00b0C'?v+273.15:f==='\u00b0F'?(v-32)*5/9+273.15:v;r=t==='\u00b0C'?k-273.15:t==='\u00b0F'?(k-273.15)*9/5+32:k}
+ else r=v*UN[c][f]/UN[c][t];
+ $('ures').textContent=v+' '+f+' = '+clean(r)+' '+t}
+Object.keys(UN).forEach(function(k){var o=document.createElement('option');o.textContent=k;$('ucat').appendChild(o)});
+$('ucat').onchange=ufill;['ufrom','uto'].forEach(function(i){$(i).onchange=ucalc});$('uval').oninput=ucalc;ufill();
+
+var FM=[['Math','Quadratic formula: x = (\u2212b \u00b1 \u221a(b\u00b2\u22124ac)) / 2a'],['Math','Pythagoras: a\u00b2 + b\u00b2 = c\u00b2'],['Math','Area of circle = \u03c0r\u00b2, Circumference = 2\u03c0r'],['Math','Area of triangle = \u00bd \u00d7 base \u00d7 height'],['Math','Slope: m = (y\u2082\u2212y\u2081)/(x\u2082\u2212x\u2081)'],['Math','Distance: d = \u221a((x\u2082\u2212x\u2081)\u00b2 + (y\u2082\u2212y\u2081)\u00b2)'],['Math','sin\u00b2\u03b8 + cos\u00b2\u03b8 = 1'],['Math','(a+b)\u00b2 = a\u00b2 + 2ab + b\u00b2'],['Math','a\u00b2 \u2212 b\u00b2 = (a\u2212b)(a+b)'],['Math','Volume of sphere = 4/3 \u03c0r\u00b3'],['Math','Volume of cylinder = \u03c0r\u00b2h'],['Math','Simple interest: I = P \u00d7 R \u00d7 T / 100'],
+['Physics','v = u + at'],['Physics','s = ut + \u00bdat\u00b2'],['Physics','v\u00b2 = u\u00b2 + 2as'],['Physics','Force: F = ma'],['Physics','Work: W = F \u00d7 d'],['Physics','Power: P = W / t'],['Physics','Kinetic energy = \u00bdmv\u00b2'],['Physics','Potential energy = mgh'],['Physics','Ohm\u2019s law: V = IR'],['Physics','Density: \u03c1 = m / V'],['Physics','Pressure: P = F / A'],['Physics','Momentum: p = mv'],['Physics','Wave speed: v = f\u03bb'],['Physics','g \u2248 9.8 m/s\u00b2, c \u2248 3\u00d710\u2078 m/s'],
+['Chemistry','Moles: n = mass / molar mass'],['Chemistry','Ideal gas law: PV = nRT'],['Chemistry','pH = \u2212log[H\u207a]'],['Chemistry','Molarity: M = moles / litres'],['Chemistry','Avogadro number = 6.022\u00d710\u00b2\u00b3'],
+['Biology','Photosynthesis: 6CO\u2082 + 6H\u2082O + light \u2192 C\u2086H\u2081\u2082O\u2086 + 6O\u2082'],['Biology','Respiration: C\u2086H\u2081\u2082O\u2086 + 6O\u2082 \u2192 6CO\u2082 + 6H\u2082O + energy']];
+function frender(){var q=$('fsr').value.toLowerCase(),b=$('flist');b.innerHTML='';FM.forEach(function(x){if(q&&(x[0]+' '+x[1]).toLowerCase().indexOf(q)<0)return;var d=document.createElement('div');d.className='fm';var s=document.createElement('b');s.textContent=x[0]+': ';d.appendChild(s);d.appendChild(document.createTextNode(x[1]));b.appendChild(d)})}
+$('fsr').oninput=frender;frender();
+
+function lrender(){var b=$('llist'),a=lsg('ssa_lib',[]);b.innerHTML='';
+ if(!a.length){b.innerHTML='<p class="muted">No saved answers yet. In the Ask tab tap Save after an answer.</p>';return}
+ a.forEach(function(x,i){var d=document.createElement('details');d.className='fm';var s=document.createElement('summary');s.dir='auto';s.textContent=x.q;d.appendChild(s);
+  var p=document.createElement('div');p.className='out';p.dir='auto';p.innerHTML=md(x.a);d.appendChild(p);
+  var del=document.createElement('button');del.className='b alt';del.style.marginTop='8px';del.textContent='Delete';del.onclick=function(){var l=lsg('ssa_lib',[]);l.splice(i,1);lss('ssa_lib',l);lrender()};d.appendChild(del);b.appendChild(d)})}
+$('mynote').value=lsg('ssa_note','');$('mynote').oninput=function(){lss('ssa_note',this.value)};
+function osw(){var v=$('osel').value;['calc','unit','form','lib','note'].forEach(function(k){$('o-'+k).hidden=(k!==v)});if(v==='lib')lrender()}
+$('osel').onchange=osw;osw();
+
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+
+$('ctest').onclick=async function(){$('csave').click();$('cst').textContent='Testing…';
+ if(!(CFG.base&&CFG.model&&CFG.key)){$('cst').textContent='Please fill all three fields.';return}
+ if(!navigator.onLine){$('cst').textContent='No internet connection.';return}
+ try{var r=await SF('Reply with the single word OK.');$('cst').textContent='✅ Working! AI replied: '+r.text.slice(0,40)}
+ catch(e){$('cst').textContent='❌ '+errMsg(e)}};
+</script>
+</body>
+</html>
