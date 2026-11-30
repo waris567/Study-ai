@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Smart Study AI</title>
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27b%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%234f46e5%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%2306b6d4%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27url(%23b)%27/%3E%3Cpath%20d=%27M158%20266v72c0%2030%2044%2054%2098%2054s98-24%2098-54v-72l-98%2046z%27%20fill=%27%23fff%27%20opacity=%27.92%27/%3E%3Cpolygon%20points=%27256,142%20428,222%20256,302%2084,222%27%20fill=%27%23fff%27/%3E%3Cpath%20d=%27M370%2076l12%2030%2030%2012-30%2012-12%2030-12-30-30-12%2030-12z%27%20fill=%27%23fde047%27/%3E%3Ccircle%20cx=%27408%27%20cy=%27338%27%20r=%2716%27%20fill=%27%23fde047%27/%3E%3Cpath%20d=%27M408%20231v100%27%20stroke=%27%23fde047%27%20stroke-width=%2711%27%20stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
 :root{--bg:#f3f5fc;--card:#fff;--ink:#1c2140;--muted:#6c7396;--line:#e3e7f5;--brand:#4f46e5;--brand2:#06b6d4;--ok:#16a34a;--bad:#dc2626;--chip:#eaecfd;--user:#4f46e5;
@@ -66,13 +68,16 @@ header{position:relative}
 .fm{padding:8px 10px;border-bottom:1px solid var(--line);line-height:1.6}
 .fm summary{cursor:pointer;font-weight:700}
 #mynote{min-height:240px}
+.opt.sel{border-color:var(--brand);background:var(--chip)}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.chk input{width:auto}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><button class="chip" id="theme" aria-label="Theme" style="position:absolute;top:12px;right:12px">🌓</button><div class="logo"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#lg)" stroke="#fff" stroke-width="2"/><path d="M11 15l6 19 7-14 7 14 6-19" fill="none" stroke="#3730a3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>WARIS</span></div><h1>🎓 Smart Study AI</h1><p>آپ کا اسمارٹ اسٹڈی ساتھی</p></header>
 <div class="offb" id="offb" hidden>📴 Offline — AI needs internet. Offline tools still work.</div><nav id="nav">
-<button class="on" data-t="ask">💬 Ask</button><button data-t="quiz">📝 Quiz</button><button data-t="cards">🃏 Flashcards</button><button data-t="notes">📚 Notes</button><button data-t="tools">🛠️ Tools</button><button data-t="trans">🌐 Translate</button><button data-t="off">📴 Offline</button><button data-t="setup">⚙️ Setup</button><button data-t="timer">⏱️ Focus</button>
+<button class="on" data-t="ask">💬 Ask</button><button data-t="quiz">📝 Quiz</button><button data-t="test">📋 Test</button><button data-t="cards">🃏 Flashcards</button><button data-t="notes">📚 Notes</button><button data-t="tools">🛠️ Tools</button><button data-t="trans">🌐 Translate</button><button data-t="off">📴 Offline</button><button data-t="setup">⚙️ Setup</button><button data-t="timer">⏱️ Focus</button>
 </nav>
 
 <section class="panel on" id="p-ask">
@@ -119,6 +124,31 @@ header{position:relative}
 <div class="out" id="nout" dir="auto" hidden></div>
 </section>
 
+<section class="panel" id="p-test">
+<div id="t-setup">
+<input id="xt" dir="auto" placeholder="Subject or topic, e.g. Chapter 3 Physics, Algebra, Pakistan Studies">
+<div class="row" style="margin-top:8px">
+<select id="xn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+<select id="xd"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Mixed</option></select>
+<select id="xm"><option value="0">No timer</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">60 min</option></select>
+</div>
+<div class="row"><label class="chk"><input type="checkbox" id="xc1" checked> MCQ</label><label class="chk"><input type="checkbox" id="xc2" checked> True/False</label><label class="chk"><input type="checkbox" id="xc3" checked> Short answer</label></div>
+<div class="row"><button class="b" id="xgo">&#9889; Generate test</button><button class="b alt" id="xlast" hidden>&#128260; Retake last test</button></div>
+<div class="status" id="xs"></div>
+<p class="muted">Past results (saved on this device):</p>
+<div id="xhist"></div>
+</div>
+<div id="t-run" hidden>
+<div class="row" style="justify-content:space-between;align-items:center"><b id="xtitle" dir="auto"></b><span id="xtimer" class="muted"></span></div>
+<div id="xqs"></div>
+<div class="row"><button class="b" id="xsub">&#9989; Submit and check</button><button class="b alt" id="xexit">Exit</button></div>
+</div>
+<div id="t-res" hidden>
+<div id="xout"></div>
+<div class="row" style="margin-top:10px"><button class="b" id="xretake">&#128257; Retake</button><button class="b alt" id="xnew">&#10133; New test</button></div>
+</div>
+</section>
+
 <section class="panel" id="p-tools">
 <select id="tool" style="width:100%;margin-bottom:8px"><option value="translate">🌐 Translate</option><option value="meaning">📖 Word meaning &amp; synonyms</option><option value="grammar">✍️ Fix my grammar</option><option value="essay">📄 Essay / letter / speech writer</option><option value="plan">📅 Study plan maker</option><option value="memory">🧠 Memory tricks</option><option value="simplify">🔍 Explain hard text simply</option><option value="math">🧮 Math solver</option></select>
 <textarea id="tin" rows="5" dir="auto"></textarea>
@@ -148,6 +178,7 @@ header{position:relative}
 </section>
 
 <section class="panel" id="p-setup">
+<p class="muted" id="srvnote" hidden>✅ Server mode is ON. Everyone can use the AI without entering any key.</p>
 <p class="muted">Smart Study AI needs an AI provider to answer questions. Choose one, paste your own API key and model name (see your provider's website for current model names), then Save.</p>
 <p class="muted"><b>Quick start (Google Gemini):</b> open aistudio.google.com, create an API key, paste it in the key box below, then tap Save and Test connection. The Base URL and model are already filled in.</p>
 <select id="prov" style="width:100%;margin-bottom:8px"><option value="">Custom (OpenAI-compatible)</option><option value="https://generativelanguage.googleapis.com/v1beta/openai">Google Gemini</option><option value="https://api.groq.com/openai/v1">Groq</option><option value="https://openrouter.ai/api/v1">OpenRouter</option><option value="https://api.openai.com/v1">OpenAI</option></select>
@@ -169,6 +200,8 @@ header{position:relative}
 </div>
 <script>
 var $=function(i){return document.getElementById(i)};
+/* OWNER SETTING: after you deploy your proxy server, put its URL between the quotes below. Then nobody needs an API key. */
+var APP={server:''};
 var S,D,ctrl=null,busy=false,hist=[],IMG=null;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function md(t){var h=esc(t);h=h.replace(/```(?:\w+)?\n?([\s\S]*?)```/g,'<pre>$1</pre>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4} (.*)$/gm,'<b>$1</b>').replace(/^[-*] (.*)$/gm,'• $1');return h}
@@ -184,10 +217,10 @@ async function herr(r){var bt=await r.text(),dt=bt;try{var jj=JSON.parse(bt);dt=
 function SF(input,opts){opts=opts||{};
  var msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(function(m){return {role:m.role,content:m.content}});
  return (async function(){
-  if(/generativelanguage\.googleapis\.com/.test(CFG.base)){
+  if(APP.server||/generativelanguage\.googleapis\.com/.test(CFG.base)){
    var cs=msgs.map(function(m){return {role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content)}]}});
    if(opts.images&&opts.images.length){var lp=cs[cs.length-1].parts;for(var gi=0;gi<opts.images.length;gi++){var du=await fileURL(opts.images[gi]);lp.push({inlineData:{mimeType:(du.match(/^data:([^;]+);/)||[])[1]||'image/jpeg',data:du.split(',')[1]}})}}
-   var gr=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(CFG.model.replace(/^models\//,''))+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':CFG.key},body:JSON.stringify({contents:cs})});
+   var gr=APP.server?await fetch(APP.server,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CFG.model,contents:cs})}):await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(CFG.model.replace(/^models\//,''))+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':CFG.key},body:JSON.stringify({contents:cs})});
    if(!gr.ok)throw await herr(gr);
    var gj=await gr.json(),gt='';chkAb(opts);
    try{gj.candidates[0].content.parts.forEach(function(p){if(p.text&&!p.thought)gt+=p.text})}catch(x){}
@@ -201,7 +234,7 @@ function SF(input,opts){opts=opts||{};
   if(opts.onText)opts.onText({text:t});return {text:t}})()}
 SF.json=async function(input,opts){var r=await SF(input,opts),t=r.text.replace(/```json|```/g,''),a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));return JSON.parse(t.slice(a,b+1))};
 SF.limits=async function(){return {images:true}};
-async function samp(){if(!navigator.onLine){NOAI='📴 No internet. AI needs internet. Try the 📴 Offline tab.';return null}NOAI='First add your AI provider key in the ⚙️ Setup tab.';return(CFG.key&&CFG.model&&CFG.base)?SF:null}
+async function samp(){if(!navigator.onLine){NOAI='📴 No internet. AI needs internet. Try the 📴 Offline tab.';return null}NOAI='First add your AI provider key in the ⚙️ Setup tab.';return(APP.server||(CFG.key&&CFG.model&&CFG.base))?SF:null}
 function errMsg(e){var d=(e&&e.status)?' ['+e.status+(e.detail?': '+e.detail:'')+']':'';
  if(e&&e.code==='not_granted')return 'API key was rejected. Check your key in the \u2699\ufe0f Setup tab.'+d;
  if(e&&e.code==='rate_limited')return 'Too many requests or free limit reached. Wait a bit and try again.'+d;
@@ -342,7 +375,7 @@ $('cbase').value=CFG.base;$('cmodel').value=CFG.model;$('ckey').value=CFG.key;
 $('csave').onclick=function(){CFG={base:$('cbase').value.trim(),model:$('cmodel').value.trim(),key:$('ckey').value.trim()};
  try{localStorage.setItem('ssa_cfg',JSON.stringify(CFG))}catch(e){}
  $('cst').textContent=(CFG.base&&CFG.model&&CFG.key)?'Saved ✅ Now go to Ask and try a question.':'Please fill all three fields.'};
-if(!(CFG.base&&CFG.model&&CFG.key))document.querySelector('[data-t="setup"]').click();
+if(APP.server){if(location.hash!=='#owner')document.querySelector('[data-t="setup"]').style.display='none';$('srvnote').hidden=false}else if(!(CFG.base&&CFG.model&&CFG.key))document.querySelector('[data-t="setup"]').click();
 
 /* offline pack, translator */
 var LAST=null;
@@ -351,71 +384,4 @@ function lsg(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}cat
 function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function net(){$('offb').hidden=navigator.onLine}
 addEventListener('online',net);addEventListener('offline',net);net();
-$('sav').onclick=function(){if(!LAST)return;var l=lsg('ssa_lib',[]);l.unshift(LAST);lss('ssa_lib',l.slice(0,50));var b=$('sav');b.textContent='\u2705 Saved';setTimeout(function(){b.textContent='\uD83D\uDCBE Save'},1500)};
-var lq=lsg('ssa_lq',null);if(lq&&lq.length){Q={l:lq,i:0,sc:0};$('qs').textContent='Last quiz (saved offline). You can play it again or make a new one.';rq()}
-var lf=lsg('ssa_lf',null);if(lf&&lf.length){F={l:lf,i:0,back:false};$('fs').textContent='Last flashcards (saved offline). Tap the card to flip.';rf()}
-
-/* translator */
-(function(){var src=$('lang').options,a=$('tfrom'),b=$('tto');
- var au=document.createElement('option');au.value='the detected language';au.textContent='Auto-detect';a.appendChild(au);
- for(var i=0;i<src.length;i++){[a,b].forEach(function(sel){var o=document.createElement('option');o.value=src[i].value;o.dataset.c=src[i].dataset.c;o.textContent=src[i].textContent;sel.appendChild(o)})}
- b.selectedIndex=2;
- function hr(){var h=lsg('ssa_tr',[]),box=$('thist');box.innerHTML='';
-  if(!h.length){box.innerHTML='<p class="muted">Nothing yet.</p>';return}
-  h.forEach(function(x){var d=document.createElement('div');d.className='fm';d.dir='auto';d.style.cursor='pointer';d.textContent=x.s.slice(0,60)+' \u2192 '+x.o.slice(0,80);d.onclick=function(){$('ttext').value=x.s;$('tres').hidden=false;$('tres').textContent=x.o};box.appendChild(d)})}
- $('tswap').onclick=function(){var f=a.value,t=b.value;if(f===au.value)return;a.value=t;b.value=f;var o=$('tres').textContent;if(o&&!$('tres').hidden){$('ttext').value=o;$('tres').hidden=true}};
- $('tgo2').onclick=async function(){var t=$('ttext').value.trim();if(!t){$('tsts').textContent='Please type some text.';return}
-  var s=await samp();if(!s){$('tsts').textContent=NOAI;return}
-  var o=$('tres');o.hidden=false;o.textContent='';$('tsts').textContent='Translating\u2026';$('tgo2').disabled=true;
-  try{var r=await s('Translate the following text from '+a.value+' to '+b.value+'. Output ONLY the translation, nothing else.\n\n'+t,{cache:false,onText:function(x){o.textContent=x.text}});
-   o.textContent=r.text;$('tsts').textContent='';var h=lsg('ssa_tr',[]);h.unshift({s:t,o:r.text});lss('ssa_tr',h.slice(0,15));hr()}
-  catch(e){$('tsts').textContent=errMsg(e)}
-  $('tgo2').disabled=false};
- $('tspk').onclick=function(){var t=$('tres').textContent;if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=b.selectedOptions[0].dataset.c||'en-US';speechSynthesis.speak(u)};
- hr()})();
-
-/* offline tools */
-function ev(s){s=s.toLowerCase().replace(/\u03c0/g,'pi').replace(/\u00d7/g,'*').replace(/\u00f7/g,'/').replace(/\^/g,'**');
- var t=s.replace(/\b(sqrt|sin|cos|tan|log|ln|abs|pi)\b/g,'');
- if(!/^[0-9+\-*\/().%\s]*$/.test(t))throw 0;
- var R=Math.PI/180;
- return Function('sqrt','sin','cos','tan','log','ln','abs','pi','"use strict";return ('+s+')')(Math.sqrt,function(x){return Math.sin(x*R)},function(x){return Math.cos(x*R)},function(x){return Math.tan(x*R)},Math.log10,Math.log,Math.abs,Math.PI)}
-function cdo(){try{var r=ev($('cin').value);if(typeof r!=='number'||!isFinite(r))throw 0;$('cres').textContent='= '+clean(r)}catch(e){$('cres').textContent='Invalid expression'}}
-$('cgo').onclick=cdo;$('cin').addEventListener('keydown',function(e){if(e.key==='Enter')cdo()});
-
-var UN={Length:{m:1,km:1000,cm:.01,mm:.001,mile:1609.344,ft:.3048,inch:.0254},Mass:{kg:1,g:.001,mg:1e-6,lb:.45359237,oz:.028349523},Time:{sec:1,min:60,hour:3600,day:86400,week:604800},Area:{'m\u00b2':1,'km\u00b2':1e6,'cm\u00b2':1e-4,hectare:1e4,acre:4046.8564,'ft\u00b2':.09290304},Temperature:{'\u00b0C':1,'\u00b0F':1,K:1}};
-function ufill(){var c=$('ucat').value,k=Object.keys(UN[c]);['ufrom','uto'].forEach(function(id,j){var s=$(id);s.innerHTML='';k.forEach(function(x){var o=document.createElement('option');o.textContent=x;s.appendChild(o)});s.selectedIndex=Math.min(j,k.length-1)});ucalc()}
-function ucalc(){var c=$('ucat').value,v=parseFloat($('uval').value);if(isNaN(v)){$('ures').textContent='';return}
- var f=$('ufrom').value,t=$('uto').value,r;
- if(c==='Temperature'){var k=f==='\u00b0C'?v+273.15:f==='\u00b0F'?(v-32)*5/9+273.15:v;r=t==='\u00b0C'?k-273.15:t==='\u00b0F'?(k-273.15)*9/5+32:k}
- else r=v*UN[c][f]/UN[c][t];
- $('ures').textContent=v+' '+f+' = '+clean(r)+' '+t}
-Object.keys(UN).forEach(function(k){var o=document.createElement('option');o.textContent=k;$('ucat').appendChild(o)});
-$('ucat').onchange=ufill;['ufrom','uto'].forEach(function(i){$(i).onchange=ucalc});$('uval').oninput=ucalc;ufill();
-
-var FM=[['Math','Quadratic formula: x = (\u2212b \u00b1 \u221a(b\u00b2\u22124ac)) / 2a'],['Math','Pythagoras: a\u00b2 + b\u00b2 = c\u00b2'],['Math','Area of circle = \u03c0r\u00b2, Circumference = 2\u03c0r'],['Math','Area of triangle = \u00bd \u00d7 base \u00d7 height'],['Math','Slope: m = (y\u2082\u2212y\u2081)/(x\u2082\u2212x\u2081)'],['Math','Distance: d = \u221a((x\u2082\u2212x\u2081)\u00b2 + (y\u2082\u2212y\u2081)\u00b2)'],['Math','sin\u00b2\u03b8 + cos\u00b2\u03b8 = 1'],['Math','(a+b)\u00b2 = a\u00b2 + 2ab + b\u00b2'],['Math','a\u00b2 \u2212 b\u00b2 = (a\u2212b)(a+b)'],['Math','Volume of sphere = 4/3 \u03c0r\u00b3'],['Math','Volume of cylinder = \u03c0r\u00b2h'],['Math','Simple interest: I = P \u00d7 R \u00d7 T / 100'],
-['Physics','v = u + at'],['Physics','s = ut + \u00bdat\u00b2'],['Physics','v\u00b2 = u\u00b2 + 2as'],['Physics','Force: F = ma'],['Physics','Work: W = F \u00d7 d'],['Physics','Power: P = W / t'],['Physics','Kinetic energy = \u00bdmv\u00b2'],['Physics','Potential energy = mgh'],['Physics','Ohm\u2019s law: V = IR'],['Physics','Density: \u03c1 = m / V'],['Physics','Pressure: P = F / A'],['Physics','Momentum: p = mv'],['Physics','Wave speed: v = f\u03bb'],['Physics','g \u2248 9.8 m/s\u00b2, c \u2248 3\u00d710\u2078 m/s'],
-['Chemistry','Moles: n = mass / molar mass'],['Chemistry','Ideal gas law: PV = nRT'],['Chemistry','pH = \u2212log[H\u207a]'],['Chemistry','Molarity: M = moles / litres'],['Chemistry','Avogadro number = 6.022\u00d710\u00b2\u00b3'],
-['Biology','Photosynthesis: 6CO\u2082 + 6H\u2082O + light \u2192 C\u2086H\u2081\u2082O\u2086 + 6O\u2082'],['Biology','Respiration: C\u2086H\u2081\u2082O\u2086 + 6O\u2082 \u2192 6CO\u2082 + 6H\u2082O + energy']];
-function frender(){var q=$('fsr').value.toLowerCase(),b=$('flist');b.innerHTML='';FM.forEach(function(x){if(q&&(x[0]+' '+x[1]).toLowerCase().indexOf(q)<0)return;var d=document.createElement('div');d.className='fm';var s=document.createElement('b');s.textContent=x[0]+': ';d.appendChild(s);d.appendChild(document.createTextNode(x[1]));b.appendChild(d)})}
-$('fsr').oninput=frender;frender();
-
-function lrender(){var b=$('llist'),a=lsg('ssa_lib',[]);b.innerHTML='';
- if(!a.length){b.innerHTML='<p class="muted">No saved answers yet. In the Ask tab tap Save after an answer.</p>';return}
- a.forEach(function(x,i){var d=document.createElement('details');d.className='fm';var s=document.createElement('summary');s.dir='auto';s.textContent=x.q;d.appendChild(s);
-  var p=document.createElement('div');p.className='out';p.dir='auto';p.innerHTML=md(x.a);d.appendChild(p);
-  var del=document.createElement('button');del.className='b alt';del.style.marginTop='8px';del.textContent='Delete';del.onclick=function(){var l=lsg('ssa_lib',[]);l.splice(i,1);lss('ssa_lib',l);lrender()};d.appendChild(del);b.appendChild(d)})}
-$('mynote').value=lsg('ssa_note','');$('mynote').oninput=function(){lss('ssa_note',this.value)};
-function osw(){var v=$('osel').value;['calc','unit','form','lib','note'].forEach(function(k){$('o-'+k).hidden=(k!==v)});if(v==='lib')lrender()}
-$('osel').onchange=osw;osw();
-
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
-
-$('ctest').onclick=async function(){$('csave').click();$('cst').textContent='Testing…';
- if(!(CFG.base&&CFG.model&&CFG.key)){$('cst').textContent='Please fill all three fields.';return}
- if(!navigator.onLine){$('cst').textContent='No internet connection.';return}
- try{var r=await SF('Reply with the single word OK.');$('cst').textContent='✅ Working! AI replied: '+r.text.slice(0,40)}
- catch(e){$('cst').textContent='❌ '+errMsg(e)}};
-</script>
-</body>
-</html>
+$('sav').onclick=function(){if(!LAST)return;var l=l
